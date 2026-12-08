@@ -20,6 +20,8 @@ Wavetable makePwmSweepTable (int frames = 64);   // pulse width sweep 5%..95%
 Wavetable makeSawStackTable (int frames = 64);   // harmonic stack grows across frames
 Wavetable makeFormantTable (int frames = 64);    // moving formant emphasis
 Wavetable makeAnalogTable (int frames = 64);     // bright -> dark "analog" saw
+Wavetable makeVowelTable (int frames = 64);      // vowel formant morph ah/eh/ee/oh/oo
+Wavetable makePhaseTable (int frames = 64);      // phase-distortion morph
 
 std::vector<Wavetable> createAllFactoryWavetables();
 const char* getFactoryWavetableName (int index);
