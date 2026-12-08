@@ -1,0 +1,43 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# CMake build artifacts
+build/
+CMakeFiles/
+CMakeCache.txt
+CMakeFiles.cmake
+
+# JUCE build artifacts
+*.build/
+*.xcodeproj/
+*.xcworkspace/
+*.sln
+*.sdf
+*.vcxproj
+*.vcxproj.filters
+*.user
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config
+.local/
+
+# Generated files
+*.vst3
+*.dll
+*.so
+*.dylib
+
+# Node.js
+node_modules/
+npm-debug.log
