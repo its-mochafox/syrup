@@ -2,6 +2,7 @@
 #include "EmbeddedAssets.h"
 #include "ParameterIDs.h"
 
+#include <cmath>
 #include <cstdlib>
 
 namespace params = syrup::params;
@@ -206,8 +207,38 @@ void SyrupEditor::handleParamChange (juce::var payload)
     if (parameter == nullptr)
         return;
 
-    const float value = static_cast<float> (object->getProperty ("value"));
-    parameter->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, value));
+    // The UI speaks display values (Hz, seconds, choice indices, ...); the
+    // parameter's own range converts them, including any skew.
+    const double value = static_cast<double> (object->getProperty ("value"));
+    float normalised = 0.0f;
+
+    if (auto* floatParam = dynamic_cast<juce::AudioParameterFloat*> (parameter))
+    {
+        normalised = floatParam->getNormalisableRange().convertTo0to1 (static_cast<float> (value));
+    }
+    else if (auto* intParam = dynamic_cast<juce::AudioParameterInt*> (parameter))
+    {
+        const auto& range = intParam->getNormalisableRange();
+        normalised = range.end > range.start
+                     ? static_cast<float> ((value - range.start) / (range.end - range.start))
+                     : 0.0f;
+    }
+    else if (auto* choiceParam = dynamic_cast<juce::AudioParameterChoice*> (parameter))
+    {
+        const int count = static_cast<int> (choiceParam->choices.size());
+        const int index = juce::jlimit (0, count - 1, static_cast<int> (value));
+        normalised = count > 1 ? static_cast<float> (index) / static_cast<float> (count - 1) : 0.0f;
+    }
+    else if (dynamic_cast<juce::AudioParameterBool*> (parameter) != nullptr)
+    {
+        normalised = value >= 0.5 ? 1.0f : 0.0f;
+    }
+    else
+    {
+        return;
+    }
+
+    parameter->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, normalised));
 }
 
 void SyrupEditor::pushStateToUi()
@@ -266,6 +297,13 @@ void SyrupEditor::pushParamInfo()
             const auto& range = floatParam->getNormalisableRange();
             entry += ",\"type\":\"float\",\"min\":" + juce::String (range.start, 7)
                      + ",\"max\":" + juce::String (range.end, 7);
+
+            // Flag exponentially skewed (log) ranges so the UI maps knob
+            // positions logarithmically; detected by comparing the range's
+            // midpoint against the linear midpoint.
+            const double mid = range.convertFrom0to1 (0.5);
+            if (std::abs (mid - 0.5 * (range.start + range.end)) > 1e-4 * (std::abs (mid) + 1.0))
+                entry += ",\"log\":true";
         }
         else
         {
