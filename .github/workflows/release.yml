@@ -97,15 +97,22 @@ jobs:
         run: ctest --test-dir build --output-on-failure -R syrup_dsp_tests
 
       - name: Package
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           mkdir -p dist
-          cd build/Syrup_artefacts/Release/VST3
           if [ "${{ matrix.package_ext }}" = "zip" ]; then
-            zip -qr "$OLDPWD/dist/Syrup-vst3-${{ matrix.artifact }}.zip" Syrup.vst3
+            (cd build/Syrup_artefacts/Release/VST3 && zip -qr "$GITHUB_WORKSPACE/dist/Syrup-vst3-${{ matrix.artifact }}.zip" Syrup.vst3)
           else
-            tar -czf "$OLDPWD/dist/Syrup-vst3-${{ matrix.artifact }}.tar.gz" Syrup.vst3
+            tar -czf "dist/Syrup-vst3-${{ matrix.artifact }}.tar.gz" -C build/Syrup_artefacts/Release/VST3 Syrup.vst3
           fi
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path build/Syrup_artefacts/Release/VST3/Syrup.vst3 -DestinationPath "dist/Syrup-vst3-${{ matrix.artifact }}.zip"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
