@@ -125,7 +125,11 @@ jobs:
             Linux)
               pv="$(find pluginval -type f -name pluginval | head -1)"
               chmod +x "$pv"
-              xvfb-run -a "$pv" --strictValidation "$plugin"
+              # WebKitGTK needs these to survive a headless X server without
+              # a GPU, otherwise opening the editor segfaults.
+              export WEBKIT_DISABLE_COMPOSITING_MODE=1
+              export WEBKIT_DISABLE_DMABUF_RENDERER=1
+              xvfb-run -a -s "-screen 0 1280x1024x24" "$pv" --strictValidation "$plugin"
               ;;
           esac
 
