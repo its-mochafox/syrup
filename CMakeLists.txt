@@ -115,6 +115,13 @@ target_compile_definitions(Syrup PUBLIC
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
+if(WIN32)
+    # Use the Edge (Chromium) WebView2 engine on Windows; NEEDS_WEBVIEW2
+    # links the static loader library this macro selects. The IE default
+    # backend has no resource-provider support.
+    target_compile_definitions(Syrup PRIVATE JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1)
+endif()
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------

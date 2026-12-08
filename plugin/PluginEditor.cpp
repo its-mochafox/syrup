@@ -19,6 +19,12 @@ SyrupEditor::SyrupEditor (SyrupProcessor& processor)
                        .withEventListener ("uiEvent",
                                            [this] (juce::var payload) { handleUiEvent (std::move (payload)); });
 
+#if JUCE_WINDOWS
+    // The IE default backend cannot serve the embedded assets or run the
+    // UI's modern JavaScript; use the statically linked WebView2 engine.
+    options = options.withBackend (juce::WebBrowserComponent::Options::Backend::webview2);
+#endif
+
     browser_ = std::make_unique<juce::WebBrowserComponent> (options);
     addAndMakeVisible (*browser_);
 
