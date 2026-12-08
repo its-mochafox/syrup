@@ -1,0 +1,27 @@
+{
+  "name": "Deep Bass",
+  "parameters": {
+    "oscA.table": 6,
+    "oscA.level": 0.9,
+    "oscA.position": 0.25,
+    "oscB.table": 0,
+    "sub.enabled": true,
+    "sub.octave": -1,
+    "sub.level": 0.6,
+    "filter.enabled": true,
+    "filter.type": 0,
+    "filter.cutoff": 420,
+    "filter.res": 0.35,
+    "filter.drive": 0.15,
+    "env1.attack": 0.004,
+    "env1.decay": 0.35,
+    "env1.sustain": 0.0,
+    "env1.release": 0.25,
+    "mod0.source": 6,
+    "mod0.dest": 8,
+    "mod0.amount": -0.55,
+    "mod0.curve": 0.0,
+    "voice.mode": 0,
+    "voice.poly": 8
+  }
+}
