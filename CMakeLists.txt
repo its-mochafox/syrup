@@ -8,6 +8,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Static libs get linked into shared plugin modules; they must be PIC on
+# Linux (macOS/Windows toolchains tolerate non-PIC, Linux does not).
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 option(SYRUP_BUILD_TESTS "Build the framework-free DSP unit tests" ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
