@@ -37,6 +37,10 @@ TEST_CASE ("Factory wavetable names are stable", "[factory]")
 {
     REQUIRE (std::string (syrup::getFactoryWavetableName (0)) == "Sine");
     REQUIRE (std::string (syrup::getFactoryWavetableName (1)) == "Shape Morph");
-    REQUIRE (std::string (syrup::getFactoryWavetableName (syrup::getFactoryWavetableCount () - 1)) == "Analog");
+    REQUIRE (std::string (syrup::getFactoryWavetableName (syrup::getFactoryWavetableCount () - 1)) == "Phase");
     REQUIRE (std::string (syrup::getFactoryWavetableName (999)) == "Unknown");
+
+    // Every valid index resolves to a real name.
+    for (int i = 0; i < syrup::getFactoryWavetableCount (); ++i)
+        REQUIRE (std::string (syrup::getFactoryWavetableName (i)) != "Unknown");
 }
