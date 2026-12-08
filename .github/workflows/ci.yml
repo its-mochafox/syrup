@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (universal)
+            os: macos-14
+            artifact: mac-universal
+            cmake_extra: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"'
+          - name: Windows (x64)
+            os: windows-2022
+            artifact: windows-x64
+            cmake_extra: ""
+          - name: Linux (x64)
+            os: ubuntu-24.04
+            artifact: linux-x64
+            cmake_extra: ""
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            libasound2-dev libjack-jackd2-dev \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev \
+            libcurl4-openssl-dev libdbus-1-3 \
+            libwebkit2gtk-4.1-dev libgtk-3-dev \
+            xvfb
+
+      - name: Configure
+        shell: bash
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_extra }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --parallel
+
+      - name: Run DSP tests
+        shell: bash
+        run: ctest --test-dir build --output-on-failure -R syrup_dsp_tests
+
+      - name: Download pluginval
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            macOS)   url="https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip" ;;
+            Windows) url="https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip" ;;
+            Linux)   url="https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip" ;;
+          esac
+          curl -fsSL -o pluginval.zip "$url"
+          mkdir -p pluginval
+          unzip -q pluginval.zip -d pluginval
+
+      - name: Validate with pluginval
+        shell: bash
+        run: |
+          plugin="build/Syrup_artefacts/Release/VST3/Syrup.vst3"
+          case "${{ runner.os }}" in
+            macOS)
+              pv="$(find pluginval -type f -name pluginval | head -1)"
+              "$pv" --strictValidation "$plugin"
+              ;;
+            Windows)
+              pv="$(find pluginval -type f -name 'pluginval.exe' | head -1)"
+              "$pv" --strictValidation "$plugin"
+              ;;
+            Linux)
+              pv="$(find pluginval -type f -name pluginval | head -1)"
+              chmod +x "$pv"
+              xvfb-run -a "$pv" --strictValidation "$plugin"
+              ;;
+          esac
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: syrup-vst3-${{ matrix.artifact }}
+          path: build/Syrup_artefacts/Release/VST3/Syrup.vst3
