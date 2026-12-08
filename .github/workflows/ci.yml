@@ -25,7 +25,7 @@ jobs:
           - name: Windows (x64)
             os: windows-2022
             artifact: windows-x64
-            cmake_extra: ""
+            cmake_extra: '-DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ github.workspace }}/webview2pkg"'
           - name: Linux (x64)
             os: ubuntu-24.04
             artifact: linux-x64
@@ -49,7 +49,8 @@ jobs:
           arch: x64
 
       # JUCE's NEEDS_WEBVIEW2 links the WebView2 SDK statically; fetch the
-      # NuGet package and point JUCE's find script at it.
+      # NuGet package and point JUCE's find script at it (the Configure step
+      # passes -DJUCE_WEBVIEW2_PACKAGE_LOCATION, see the matrix below).
       - name: Install WebView2 SDK
         if: runner.os == 'Windows'
         shell: pwsh
@@ -58,7 +59,6 @@ jobs:
           Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg" -OutFile webview2.zip
           New-Item -ItemType Directory -Force -Path webview2pkg/Microsoft.Web.WebView2 | Out-Null
           Expand-Archive webview2.zip -DestinationPath webview2pkg/Microsoft.Web.WebView2
-          Add-Content -Path $env:GITHUB_ENV -Value "JUCE_WEBVIEW2_PACKAGE_LOCATION=$env:GITHUB_WORKSPACE/webview2pkg"
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-24.04'
