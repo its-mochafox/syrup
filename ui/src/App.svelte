@@ -16,7 +16,7 @@
     // (vite dev) without the plugin host.
     const fallbackInfo = {
         tune: { type: "float", min: -100, max: 100 },
-        "oscA.table": { type: "choice", choices: ["Off", "Sine", "Shape Morph", "PWM Sweep", "Saw Stack", "Formant", "Analog"] },
+        "oscA.table": { type: "choice", choices: ["Off", "Sine", "Shape Morph", "PWM Sweep", "Saw Stack", "Formant", "Analog", "Vowel", "Phase"] },
         "oscA.position": { type: "float", min: 0, max: 1 },
         "oscA.coarse": { type: "int", min: -48, max: 48 },
         "oscA.fine": { type: "int", min: -50, max: 50 },

@@ -85,7 +85,7 @@ inline juce::String macroId (int macro) { return juce::String ("macro") + juce::
 inline const juce::StringArray& tableChoices()
 {
     static const juce::StringArray choices { "Off", "Sine", "Shape Morph", "PWM Sweep",
-                                             "Saw Stack", "Formant", "Analog" };
+                                             "Saw Stack", "Formant", "Analog", "Vowel", "Phase" };
     return choices;
 }
 
