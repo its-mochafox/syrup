@@ -7,9 +7,9 @@ and inspired by Serum's workflow.
 
 ## Features
 
-- **Two wavetable oscillators** with six built-in band-limited tables
-  (Sine, Shape Morph, PWM Sweep, Saw Stack, Formant, Analog), WT-position
-  morphing, coarse/fine tuning and per-oscillator levels
+- **Two wavetable oscillators** with eight built-in band-limited tables
+  (Sine, Shape Morph, PWM Sweep, Saw Stack, Formant, Analog, Vowel, Phase),
+  WT-position morphing, coarse/fine tuning and per-oscillator levels
 - **Mip-mapped band-limiting** (Serum style): every table stores extra
   harmonic-ceiling levels, and the oscillator picks the highest level that
   stays alias-free for the current pitch
