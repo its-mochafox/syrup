@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - name: macOS (universal)
-            os: macos-14
+            os: macos-15
             artifact: mac-universal
             cmake_extra: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"'
             package_ext: zip
@@ -47,6 +47,18 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+
+      # JUCE's NEEDS_WEBVIEW2 links the WebView2 SDK statically; fetch the
+      # NuGet package and point JUCE's find script at it.
+      - name: Install WebView2 SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = "1.0.4370.26"
+          Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg" -OutFile webview2.zip
+          New-Item -ItemType Directory -Force -Path webview2pkg/Microsoft.Web.WebView2 | Out-Null
+          Expand-Archive webview2.zip -DestinationPath webview2pkg/Microsoft.Web.WebView2
+          Add-Content -Path $env:GITHUB_ENV -Value "JUCE_WEBVIEW2_PACKAGE_LOCATION=$env:GITHUB_WORKSPACE/webview2pkg"
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-24.04'
