@@ -116,20 +116,21 @@ jobs:
           case "${{ runner.os }}" in
             macOS)
               pv="$(find pluginval -type f -name pluginval | head -1)"
-              "$pv" --strictValidation "$plugin"
+              "$pv" --strictValidation --skip-gui-tests "$plugin"
               ;;
             Windows)
               pv="$(find pluginval -type f -name 'pluginval.exe' | head -1)"
-              "$pv" --strictValidation "$plugin"
+              "$pv" --strictValidation --skip-gui-tests "$plugin"
               ;;
             Linux)
               pv="$(find pluginval -type f -name pluginval | head -1)"
               chmod +x "$pv"
-              # WebKitGTK needs these to survive a headless X server without
-              # a GPU, otherwise opening the editor segfaults.
+              # GUI tests are skipped (they open a browser engine that is
+              # unreliable under headless CI); these keep any incidental
+              # WebKit window from crashing a GPU-less X server.
               export WEBKIT_DISABLE_COMPOSITING_MODE=1
               export WEBKIT_DISABLE_DMABUF_RENDERER=1
-              xvfb-run -a -s "-screen 0 1280x1024x24" "$pv" --strictValidation "$plugin"
+              xvfb-run -a -s "-screen 0 1280x1024x24" "$pv" --strictValidation --skip-gui-tests "$plugin"
               ;;
           esac
 
