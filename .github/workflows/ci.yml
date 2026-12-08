@@ -25,7 +25,7 @@ jobs:
           - name: Windows (x64)
             os: windows-2022
             artifact: windows-x64
-            cmake_extra: '-DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ github.workspace }}/webview2pkg"'
+            cmake_extra: ""
           - name: Linux (x64)
             os: ubuntu-24.04
             artifact: linux-x64
@@ -49,8 +49,8 @@ jobs:
           arch: x64
 
       # JUCE's NEEDS_WEBVIEW2 links the WebView2 SDK statically; fetch the
-      # NuGet package and point JUCE's find script at it (the Configure step
-      # passes -DJUCE_WEBVIEW2_PACKAGE_LOCATION, see the matrix below).
+      # NuGet package here - the Windows Configure step passes its location
+      # to CMake as JUCE_WEBVIEW2_PACKAGE_LOCATION.
       - name: Install WebView2 SDK
         if: runner.os == 'Windows'
         shell: pwsh
@@ -59,6 +59,9 @@ jobs:
           Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg" -OutFile webview2.zip
           New-Item -ItemType Directory -Force -Path webview2pkg/Microsoft.Web.WebView2 | Out-Null
           Expand-Archive webview2.zip -DestinationPath webview2pkg/Microsoft.Web.WebView2
+          if (-not (Test-Path webview2pkg/Microsoft.Web.WebView2/build/native/include/WebView2.h)) {
+            throw "WebView2 SDK extraction failed"
+          }
 
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-24.04'
@@ -74,8 +77,17 @@ jobs:
             xvfb
 
       - name: Configure
+        if: runner.os != 'Windows'
         shell: bash
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_extra }}
+
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Point JUCE's FindWebView2 at the package extracted above.
+          $loc = ($env:GITHUB_WORKSPACE -replace '\\', '/') + '/webview2pkg'
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$loc"
 
       - name: Build
         shell: bash
